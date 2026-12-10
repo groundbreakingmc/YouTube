@@ -9,6 +9,8 @@ import Observation
 @Observable
 final class AccountStore {
     private(set) var isSignedIn: Bool
+    /// Name and avatar; loaded after sign-in and when the profile opens.
+    private(set) var info: AccountInfo?
 
     init() {
         isSignedIn = Self.hasSession()
@@ -22,19 +24,20 @@ final class AccountStore {
         isSignedIn = Self.hasSession()
     }
 
+    func loadInfo() async {
+        guard isSignedIn else { return }
+        info = try? await InnerTubeClient.shared.account()
+    }
+
     func signOut() {
-        for cookie in Self.youtubeCookies() {
+        for cookie in InnerTubeAuth.cookies() {
             HTTPCookieStorage.shared.deleteCookie(cookie)
         }
         isSignedIn = false
-    }
-
-    /// Cookies sent to youtube.com; InnerTube signs requests with them.
-    static func youtubeCookies() -> [HTTPCookie] {
-        HTTPCookieStorage.shared.cookies(for: InnerTubeAuth.originURL) ?? []
+        info = nil
     }
 
     private static func hasSession() -> Bool {
-        youtubeCookies().contains { $0.name == "SAPISID" }
+        InnerTubeAuth.cookies().contains { $0.name == "SAPISID" }
     }
 }
