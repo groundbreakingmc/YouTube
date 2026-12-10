@@ -68,6 +68,7 @@ nonisolated enum InnerTubeParser {
     private static func video(fromRenderer renderer: JSONValue) -> VideoSummary? {
         guard let id = renderer["videoId"].string, let title = renderer["title"].text else { return nil }
         let views = renderer["shortViewCountText"].text ?? renderer["viewCountText"].text
+        let avatar = renderer["channelThumbnailSupportedRenderers"]["channelThumbnailWithLinkRenderer"]
         return VideoSummary(
             id: id,
             title: title,
@@ -75,10 +76,7 @@ nonisolated enum InnerTubeParser {
             details: joined([views, renderer["publishedTimeText"].text]),
             duration: renderer["lengthText"].text,
             thumbnailURL: imageURL(renderer["thumbnail"]["thumbnails"].array.last?["url"].string),
-            channelAvatarURL: imageURL(
-                renderer["channelThumbnailSupportedRenderers"]["channelThumbnailWithLinkRenderer"]
-                    ["thumbnail"]["thumbnails"][0]["url"].string
-            )
+            channelAvatarURL: imageURL(avatar["thumbnail"]["thumbnails"][0]["url"].string)
         )
     }
 
