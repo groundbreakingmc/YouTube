@@ -1,24 +1,18 @@
 import SwiftUI
 
-/// Full-screen player. For now: video, play/pause, closing by the chevron or a swipe down.
+/// Full-screen player: the video on top, the page under it scrolls.
 /// Seeking, double tap, ×2, SponsorBlock and the rest come in the player stage.
 struct PlayerView: View {
     @Environment(PlayerModel.self) private var model
     @State private var showsControls = true
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(spacing: 0) {
             video
-            VStack(alignment: .leading, spacing: 4) {
-                Text(model.video?.title ?? "")
-                    .font(.title3.bold())
-                if let channelName = model.video?.channelName {
-                    Text(channelName)
-                        .foregroundStyle(.secondary)
-                }
+            ScrollView {
+                WatchDetails()
+                    .padding(.vertical, 16)
             }
-            .padding(.horizontal, 16)
-            Spacer()
         }
         .background(Color(red: 0.06, green: 0.06, blue: 0.08))
         // The player is always dark, whatever the system theme.
@@ -30,7 +24,9 @@ struct PlayerView: View {
             PlayerSurface(model: model)
             if let errorMessage = model.errorMessage {
                 Text(errorMessage)
+                    .font(.footnote)
                     .multilineTextAlignment(.center)
+                    .textSelection(.enabled)
                     .padding()
             } else if model.stream == nil {
                 ProgressView()
