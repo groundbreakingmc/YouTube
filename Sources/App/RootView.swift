@@ -6,6 +6,7 @@ enum AppTab: Hashable {
 }
 
 struct RootView: View {
+    @Environment(AccountStore.self) private var account
     @State private var selectedTab: AppTab = .home
     @State private var isProfilePresented = false
     @AppStorage(SettingsKey.onboardingCompleted) private var isOnboardingCompleted = false
@@ -15,7 +16,8 @@ struct RootView: View {
             Tab(value: AppTab.home) {
                 HomeView(isProfilePresented: $isProfilePresented)
             } label: {
-                tabIcon("YouTube", systemImage: "play.rectangle")
+                Image("TabHome")
+                    .accessibilityLabel("YouTube")
             }
             Tab(value: AppTab.music) {
                 MusicView(isProfilePresented: $isProfilePresented)
@@ -32,10 +34,16 @@ struct RootView: View {
             } label: {
                 tabIcon("Мои папки", systemImage: "folder")
             }
-            // The search role joins the search field to the tab bar, as in App Store and Books.
-            Tab(value: AppTab.search, role: .search) {
+            // A regular tab, not `role: .search`: iOS 26 draws the search role as a separate circle
+            // next to the bar, and the search should stay inside the same capsule.
+            Tab(value: AppTab.search) {
                 SearchView()
+            } label: {
+                tabIcon("Поиск", systemImage: "magnifyingglass")
             }
+        }
+        .task(id: account.isSignedIn) {
+            await account.loadInfo()
         }
         .sheet(isPresented: $isProfilePresented) {
             ProfileView()

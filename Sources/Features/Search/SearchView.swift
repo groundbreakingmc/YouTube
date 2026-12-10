@@ -11,7 +11,8 @@ struct SearchView: View {
             content
                 .navigationTitle("Поиск")
         }
-        .searchable(text: $query, prompt: "Видео, каналы, ссылки")
+        // Search is a regular tab, so the field stays visible at the top instead of the tab bar.
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Видео, каналы, ссылки")
         .onSubmit(of: .search) {
             submit(query)
         }

@@ -8,7 +8,8 @@ struct YouTubeClientApp: App {
         WindowGroup {
             RootView()
                 .environment(account)
-                .tint(.brand)
+                // White in dark mode, black in light: a white accent would vanish on a light background.
+                .tint(.primary)
         }
     }
 }

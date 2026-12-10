@@ -5,20 +5,25 @@ struct FeedItemView: View {
 
     var body: some View {
         switch item {
-        case .video(let video): VideoCard(video: video)
-        case .channel(let channel): ChannelRow(channel: channel)
-        case .playlist(let playlist): PlaylistRow(playlist: playlist)
+        case .video(let video):
+            VideoCard(video: video)
+        case .channel(let channel):
+            ChannelRow(channel: channel)
+                .padding(.horizontal, 16)
+        case .playlist(let playlist):
+            PlaylistRow(playlist: playlist)
+                .padding(.horizontal, 16)
         }
     }
 }
 
-/// Video in the feed: 16:9 preview with duration, channel avatar, title and details.
+/// Video in the feed: a 16:9 preview from edge to edge, then avatar, title and details.
 struct VideoCard: View {
     let video: VideoSummary
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Thumbnail(url: video.thumbnailURL, cornerRadius: 22)
+            Thumbnail(url: video.thumbnailURL, cornerRadius: 0)
                 .overlay(alignment: .bottomTrailing) {
                     if let duration = video.duration {
                         Text(duration)
@@ -44,7 +49,9 @@ struct VideoCard: View {
                     }
                 }
             }
+            .padding(.horizontal, 16)
         }
+        .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }
 }

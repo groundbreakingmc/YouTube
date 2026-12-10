@@ -9,13 +9,12 @@ struct FeedList: View {
         Group {
             if !loader.items.isEmpty {
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 22) {
+                    LazyVStack(alignment: .leading, spacing: 24) {
                         ForEach(loader.items) { item in
                             FeedItemView(item: item)
                                 .task { await loader.loadMoreIfNeeded(after: item) }
                         }
                     }
-                    .padding(.horizontal, 16)
                 }
             } else if !loader.hasLoaded {
                 ProgressView()
@@ -33,6 +32,8 @@ struct FeedList: View {
                 ContentUnavailableView(emptyTitle, systemImage: "play.rectangle")
             }
         }
+        // Fill the space while loading, so views above the list stay in place.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task {
             if !loader.hasLoaded { await loader.reload() }
         }
