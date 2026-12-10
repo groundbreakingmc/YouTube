@@ -13,7 +13,9 @@ final class FeedLoader {
     private var loadedIDs: Set<String> = []
     private let fetch: @Sendable (_ continuation: String?) async throws -> FeedPage
 
-    init(fetch: @escaping @Sendable (_ continuation: String?) async throws -> FeedPage) {
+    /// Nonisolated so that views can create the loader in a property initializer:
+    /// it only stores the closure.
+    nonisolated init(fetch: @escaping @Sendable (_ continuation: String?) async throws -> FeedPage) {
         self.fetch = fetch
     }
 
