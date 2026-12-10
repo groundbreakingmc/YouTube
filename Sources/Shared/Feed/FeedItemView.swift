@@ -2,11 +2,17 @@ import SwiftUI
 
 struct FeedItemView: View {
     let item: FeedItem
+    @Environment(PlayerModel.self) private var player
 
     var body: some View {
         switch item {
         case .video(let video):
-            VideoCard(video: video)
+            Button {
+                player.open(video)
+            } label: {
+                VideoCard(video: video)
+            }
+            .buttonStyle(.plain)
         case .channel(let channel):
             ChannelRow(channel: channel)
                 .padding(.horizontal, 16)

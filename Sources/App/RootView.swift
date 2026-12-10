@@ -7,6 +7,7 @@ enum AppTab: Hashable {
 
 struct RootView: View {
     @Environment(AccountStore.self) private var account
+    @Environment(PlayerModel.self) private var player
     @State private var selectedTab: AppTab = .home
     @State private var isProfilePresented = false
     @AppStorage(SettingsKey.onboardingCompleted) private var isOnboardingCompleted = false
@@ -52,12 +53,22 @@ struct RootView: View {
             OnboardingView { isOnboardingCompleted = true }
                 .interactiveDismissDisabled()
         }
+        .fullScreenCover(isPresented: playerPresented) {
+            PlayerView()
+        }
     }
 
     private var onboardingPresented: Binding<Bool> {
         Binding(
             get: { !isOnboardingCompleted },
             set: { isPresented in if !isPresented { isOnboardingCompleted = true } }
+        )
+    }
+
+    private var playerPresented: Binding<Bool> {
+        Binding(
+            get: { player.video != nil },
+            set: { isPresented in if !isPresented { player.close() } }
         )
     }
 
