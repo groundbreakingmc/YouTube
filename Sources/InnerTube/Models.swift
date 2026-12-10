@@ -50,6 +50,8 @@ nonisolated struct AccountInfo: Hashable, Sendable {
     let name: String
     let handle: String?
     let avatarURL: URL?
+    /// The account's own channel, for "Мой канал"; nil if it has none.
+    let channel: ChannelSummary?
 }
 
 nonisolated struct StreamInfo: Sendable {
@@ -94,4 +96,53 @@ nonisolated enum InnerTubeError: LocalizedError {
         case .unplayable(let reason): reason ?? "Видео недоступно"
         }
     }
+}
+
+/// Everything shown under the video: details, channel, likes, related videos.
+nonisolated struct WatchInfo: Sendable {
+    let title: String
+    /// "12 тыс. просмотров · 3 дня назад"
+    let details: String?
+    let description: String?
+    let channel: ChannelSummary?
+    let isSubscribed: Bool
+    /// As YouTube formats it: "12 тыс."
+    let likes: String?
+    let related: [VideoSummary]
+    let commentsContinuation: String?
+}
+
+nonisolated struct Comment: Hashable, Sendable, Identifiable {
+    let id: String
+    let author: String
+    let avatarURL: URL?
+    let text: String
+    let published: String?
+    let likes: String?
+}
+
+nonisolated struct CommentPage: Sendable {
+    let comments: [Comment]
+    let continuation: String?
+}
+
+nonisolated struct MusicShelf: Hashable, Sendable, Identifiable {
+    let title: String
+    let items: [MusicItem]
+
+    var id: String { title }
+}
+
+nonisolated struct MusicItem: Hashable, Sendable, Identifiable {
+    /// What a tap does.
+    enum Action: Hashable, Sendable {
+        case play(videoID: String)
+        case playlist(id: String)
+    }
+
+    let id: String
+    let title: String
+    let subtitle: String?
+    let thumbnailURL: URL?
+    let action: Action?
 }

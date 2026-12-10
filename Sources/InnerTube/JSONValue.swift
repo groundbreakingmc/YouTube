@@ -40,6 +40,14 @@ nonisolated enum JSONValue: Decodable, Sendable {
         if case .string(let value) = self { value } else { nil }
     }
 
+    var bool: Bool? {
+        if case .bool(let value) = self { value } else { nil }
+    }
+
+    var isNull: Bool {
+        if case .null = self { true } else { false }
+    }
+
     var array: [JSONValue] {
         if case .array(let value) = self { value } else { [] }
     }

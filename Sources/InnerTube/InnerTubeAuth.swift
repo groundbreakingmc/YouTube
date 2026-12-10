@@ -17,7 +17,8 @@ nonisolated enum InnerTubeAuth {
     }
 
     /// Returns no headers when the cookies hold no session.
-    static func headers(cookies: [HTTPCookie], now: Date = .now) -> [String: String] {
+    /// `origin` is the site the request poses as: www.youtube.com or music.youtube.com.
+    static func headers(cookies: [HTTPCookie], origin: String = InnerTubeAuth.origin, now: Date = .now) -> [String: String] {
         let values = Dictionary(cookies.map { ($0.name, $0.value) }) { first, _ in first }
         let schemes = [
             ("SAPISIDHASH", values["SAPISID"] ?? values["__Secure-3PAPISID"]),
