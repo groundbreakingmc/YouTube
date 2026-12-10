@@ -9,29 +9,34 @@ struct RootView: View {
     @Environment(AccountStore.self) private var account
     @Environment(PlayerModel.self) private var player
     @State private var selectedTab: AppTab = .home
+    @State private var reselection = TabReselection()
     @State private var isProfilePresented = false
     @AppStorage(SettingsKey.onboardingCompleted) private var isOnboardingCompleted = false
 
     var body: some View {
-        TabView(selection: $selectedTab) {
+        TabView(selection: tabSelection) {
             Tab(value: AppTab.home) {
                 HomeView(isProfilePresented: $isProfilePresented)
+                    .environment(\.appTab, .home)
             } label: {
                 Image("TabHome")
                     .accessibilityLabel("YouTube")
             }
             Tab(value: AppTab.music) {
                 MusicView(isProfilePresented: $isProfilePresented)
+                    .environment(\.appTab, .music)
             } label: {
                 tabIcon("Music", systemImage: "music.note")
             }
             Tab(value: AppTab.history) {
                 HistoryView(isProfilePresented: $isProfilePresented)
+                    .environment(\.appTab, .history)
             } label: {
                 tabIcon("История", systemImage: "clock.arrow.circlepath")
             }
             Tab(value: AppTab.library) {
                 LibraryView(isProfilePresented: $isProfilePresented)
+                    .environment(\.appTab, .library)
             } label: {
                 tabIcon("Мои папки", systemImage: "folder")
             }
@@ -39,6 +44,7 @@ struct RootView: View {
             // next to the bar, and the search should stay inside the same capsule.
             Tab(value: AppTab.search) {
                 SearchView()
+                    .environment(\.appTab, .search)
             } label: {
                 tabIcon("Поиск", systemImage: "magnifyingglass")
             }
@@ -56,6 +62,19 @@ struct RootView: View {
         .fullScreenCover(isPresented: playerPresented) {
             PlayerView()
         }
+        // Outermost, so that sheets get it too.
+        .environment(reselection)
+    }
+
+    /// Reports taps on the already selected tab: scroll to top or refresh.
+    private var tabSelection: Binding<AppTab> {
+        Binding(
+            get: { selectedTab },
+            set: { tab in
+                if tab == selectedTab { reselection.reselect(tab) }
+                selectedTab = tab
+            }
+        )
     }
 
     private var onboardingPresented: Binding<Bool> {

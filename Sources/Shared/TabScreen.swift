@@ -1,36 +1,58 @@
 import SwiftUI
 
-/// Root screen of a tab: the title and the profile avatar on one line, as on the mockup.
-///
-/// The header is a safe area bar instead of the navigation bar: the large title of the navigation
-/// bar puts toolbar buttons on a separate row above it.
+/// Root screen of a tab: a navigation stack for pages opened from it (playlists, channels).
+/// The tab's own header lives inside its scroll content, see `TabHeader`.
 struct TabScreen<Content: View>: View {
-    let title: String
-    @Binding var isProfilePresented: Bool
     @ViewBuilder let content: Content
 
     var body: some View {
         NavigationStack {
             content
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .safeAreaBar(edge: .top) {
-                    HStack {
-                        Text(title)
-                            .font(.largeTitle.bold())
-                        Spacer()
-                        Button {
-                            isProfilePresented = true
-                        } label: {
-                            ProfileAvatar()
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Профиль")
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 6)
-                }
                 .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: Route.self) { route in
+                    route.destination
+                }
         }
+    }
+}
+
+/// Pages reachable from feeds.
+enum Route: Hashable {
+    case playlist(id: String, title: String)
+    case channel(ChannelSummary)
+    case subscriptions
+
+    @ViewBuilder
+    var destination: some View {
+        switch self {
+        case .playlist(let id, let title): PlaylistView(id: id, title: title)
+        case .channel(let channel): ChannelView(channel: channel)
+        case .subscriptions: SubscriptionsView()
+        }
+    }
+}
+
+/// Title of a tab and the profile avatar on one line. Scrolls away with the page, as on the mockup.
+struct TabHeader: View {
+    let title: String
+    @Binding var isProfilePresented: Bool
+
+    var body: some View {
+        HStack {
+            Text(title)
+                .font(.largeTitle.bold())
+            Spacer()
+            Button {
+                isProfilePresented = true
+            } label: {
+                ProfileAvatar()
+            }
+            .buttonStyle(.glass)
+            .buttonBorderShape(.circle)
+            .accessibilityLabel("Профиль")
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
     }
 }
 
@@ -39,16 +61,12 @@ private struct ProfileAvatar: View {
     @Environment(AccountStore.self) private var account
 
     var body: some View {
-        Group {
-            if let avatarURL = account.info?.avatarURL {
-                Avatar(url: avatarURL, size: 40)
-            } else {
-                Image(systemName: "person.crop.circle")
-                    .font(.system(size: 30))
-                    .frame(width: 40, height: 40)
-            }
+        if let avatarURL = account.info?.avatarURL {
+            Avatar(url: avatarURL, size: 34)
+        } else {
+            Image(systemName: "person.fill")
+                .font(.system(size: 17))
+                .frame(width: 34, height: 34)
         }
-        .frame(width: 44, height: 44)
-        .contentShape(.circle)
     }
 }

@@ -14,11 +14,17 @@ struct FeedItemView: View {
             }
             .buttonStyle(.plain)
         case .channel(let channel):
-            ChannelRow(channel: channel)
-                .padding(.horizontal, 16)
+            NavigationLink(value: Route.channel(channel)) {
+                ChannelRow(channel: channel)
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 16)
         case .playlist(let playlist):
-            PlaylistRow(playlist: playlist)
-                .padding(.horizontal, 16)
+            NavigationLink(value: Route.playlist(id: playlist.id, title: playlist.title)) {
+                PlaylistRow(playlist: playlist)
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 16)
         }
     }
 }

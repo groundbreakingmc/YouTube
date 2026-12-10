@@ -8,9 +8,11 @@ struct HomeView: View {
     }
 
     var body: some View {
-        TabScreen(title: "YouTube", isProfilePresented: $isProfilePresented) {
+        TabScreen {
             // Without sign-in and watch history YouTube may return an empty feed.
-            FeedList(loader: loader, emptyTitle: "Войдите в аккаунт или найдите что-нибудь в поиске")
+            FeedList(loader: loader, emptyTitle: "Войдите в аккаунт или найдите что-нибудь в поиске") {
+                TabHeader(title: "YouTube", isProfilePresented: $isProfilePresented)
+            }
         }
         // Recommendations depend on the account.
         .onChange(of: account.isSignedIn) {
