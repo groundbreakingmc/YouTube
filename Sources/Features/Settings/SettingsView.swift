@@ -23,9 +23,13 @@ struct SettingsView: View {
                             Text("\(step) с").tag(step)
                         }
                     }
-                    Toggle("Фоновое воспроизведение", isOn: $backgroundPlayback)
-                    Toggle("Картинка в картинке", isOn: $pictureInPicture)
-                    Toggle("Return YouTube Dislike", isOn: $returnDislike)
+                    Group {
+                        Toggle("Фоновое воспроизведение", isOn: $backgroundPlayback)
+                        Toggle("Картинка в картинке", isOn: $pictureInPicture)
+                        Toggle("Return YouTube Dislike", isOn: $returnDislike)
+                    }
+                    // The app accent is white/black; switches keep the system green.
+                    .tint(.green)
                 }
             }
             .navigationTitle("Настройки")
