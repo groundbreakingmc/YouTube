@@ -5,11 +5,15 @@ struct SearchView: View {
     @State private var query = ""
     @State private var submittedQuery: String?
     @State private var suggestions: [String] = []
+    @State private var recent = RecentSearches()
 
     var body: some View {
         NavigationStack {
             content
                 .navigationTitle("Поиск")
+                .navigationDestination(for: Route.self) { route in
+                    route.destination
+                }
         }
         // Search is a regular tab, so the field stays visible at the top instead of the tab bar.
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Видео, каналы, ссылки")
@@ -27,7 +31,11 @@ struct SearchView: View {
             SearchResultsView(query: submittedQuery)
                 .id(submittedQuery)
         } else if query.isEmpty {
-            ContentUnavailableView("Найдите видео или вставьте ссылку", systemImage: "magnifyingglass")
+            if recent.queries.isEmpty {
+                ContentUnavailableView("Найдите видео или вставьте ссылку", systemImage: "magnifyingglass")
+            } else {
+                recentList
+            }
         } else {
             List(suggestions, id: \.self) { suggestion in
                 SuggestionRow(suggestion: suggestion, typed: query) {
@@ -40,11 +48,38 @@ struct SearchView: View {
         }
     }
 
+    private var recentList: some View {
+        List {
+            Section {
+                ForEach(recent.queries, id: \.self) { recentQuery in
+                    Button {
+                        submit(recentQuery)
+                    } label: {
+                        Label(recentQuery, systemImage: "clock.arrow.circlepath")
+                    }
+                    .buttonStyle(.plain)
+                }
+                .onDelete { offsets in
+                    recent.remove(atOffsets: offsets)
+                }
+            } header: {
+                HStack {
+                    Text("Недавние")
+                    Spacer()
+                    Button("Очистить") { recent.clear() }
+                        .font(.footnote)
+                }
+            }
+        }
+        .listStyle(.plain)
+    }
+
     private func submit(_ text: String) {
         let text = text.trimmingCharacters(in: .whitespaces)
         guard !text.isEmpty else { return }
         query = text
         submittedQuery = text
+        recent.add(text)
     }
 
     private func loadSuggestions() async {
