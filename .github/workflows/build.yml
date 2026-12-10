@@ -1,0 +1,45 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A newer push makes the running build useless.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      # Unsigned build: AltStore re-signs the IPA with the user's Apple ID on install.
+      - name: Build
+        run: |
+          xcodebuild build -quiet \
+            -project YouTubeClient.xcodeproj \
+            -scheme YouTubeClient \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package IPA
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/YouTubeClient.app Payload/
+          zip -qry YouTubeClient.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YouTubeClient-ipa
+          path: YouTubeClient.ipa
