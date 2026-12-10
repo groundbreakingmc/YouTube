@@ -20,6 +20,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.youtubeclient.app
         TARGETED_DEVICE_FAMILY: "1"
+        # No app icon yet; XcodeGen otherwise expects an "AppIcon" set in the asset catalog.
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
     info:
       path: Support/Info.plist
       properties:
